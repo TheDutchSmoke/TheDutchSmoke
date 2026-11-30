@@ -1,11 +1,12 @@
-# Redraws the live parts of the profile (pictures and numbers) from public GitHub data and the public ArchiveTeam
-# tracker, four times a day: often enough for the archive counter to feel live, rare enough to keep the history calm.
+# Redraws the live parts of the profile (pictures and numbers) once a day from public GitHub data and the public
+# ArchiveTeam tracker. Note: the tracker's stats API answers GitHub's runners with 403 (30-11-2026), so from here the
+# archive numbers stay at their last good value; see tools/archive.mjs.
 # Only commits when something actually changed. On a pull request it only checks that the script still works.
 name: Live profile
 
 on:
   schedule:
-    - cron: '17 5,11,17,23 * * *'
+    - cron: '17 5 * * *'
   workflow_dispatch:
     inputs:
       full_scan:
