@@ -62,13 +62,16 @@ async function warriorProjects() {
 }
 
 // GB per warrior in one project, or null when the tracker can't be read (or no longer exists).
+const failures = new Map();
+const failed = why => { failures.set(why, (failures.get(why) ?? 0) + 1); return null; };
 async function projectBytes(name, downloaders) {
   try {
     const j = await getJson(`https://v1.api.tracker.archiveteam.org/${encodeURIComponent(name)}/stats.json`);
-    if (!j || typeof j.downloader_bytes !== 'object' || j.downloader_bytes === null) return null;
+    if (!j) return failed('no tracker (404)');
+    if (typeof j.downloader_bytes !== 'object' || j.downloader_bytes === null) return failed('no downloader_bytes');
     return downloaders.map(d => round1((Number(j.downloader_bytes[d]) || 0) / GB));
-  } catch {
-    return null;
+  } catch (e) {
+    return failed(e.name === 'TimeoutError' ? 'timeout' : e.name === 'SyntaxError' ? 'not JSON' : `${e.message}${e.cause?.code ? ` ${e.cause.code}` : ''}`);
   }
 }
 
@@ -149,6 +152,7 @@ export async function updateArchive(root, { token, now = new Date() } = {}) {
   }
 
   console.log(`archiveteam: ${full ? 'full scan, ' : ''}read ${ok} of ${toRead.length} trackers; ` +
-    `${projects.length} projects with work, ${Math.round(data.total_gb).toLocaleString('en-US')} GB in total`);
+    `${projects.length} projects with work, ${Math.round(data.total_gb).toLocaleString('en-US')} GB in total` +
+    (failures.size ? ` (not read: ${[...failures].map(([why, n]) => `${n}x ${why}`).join(', ')})` : ''));
   return same ? old : data;
 }
