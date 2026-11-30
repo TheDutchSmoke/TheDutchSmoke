@@ -1,11 +1,17 @@
-# Redraws the live parts of the profile (pictures and numbers) once a day from public GitHub data.
+# Redraws the live parts of the profile (pictures and numbers) from public GitHub data and the public ArchiveTeam
+# tracker, four times a day: often enough for the archive counter to feel live, rare enough to keep the history calm.
 # Only commits when something actually changed. On a pull request it only checks that the script still works.
 name: Live profile
 
 on:
   schedule:
-    - cron: '17 5 * * *'
+    - cron: '17 5,11,17,23 * * *'
   workflow_dispatch:
+    inputs:
+      full_scan:
+        description: 'Read every ArchiveTeam project now (normally once a week)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['tools/**', '.github/workflows/live.yml']
@@ -30,10 +36,13 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # owner/repo of projects to leave off the profile; a secret, so the names stay out of the code and the logs
           PROFILE_HIDE: ${{ secrets.PROFILE_HIDE }}
+          # the two downloader names on the ArchiveTeam tracker; a secret for the same reason
+          ARCHIVETEAM_WARRIORS: ${{ secrets.ARCHIVETEAM_WARRIORS }}
+          ARCHIVETEAM_FULL: ${{ inputs.full_scan && '1' || '' }}
       - name: Commit when something changed
         if: github.event_name != 'pull_request'
         run: |
-          git add README.md assets
+          git add README.md assets data
           if git diff --cached --quiet; then
             echo "Nothing changed."
             exit 0
@@ -41,4 +50,5 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git commit -m 'Live profiel bijgewerkt'
+          git pull --rebase --quiet
           git push

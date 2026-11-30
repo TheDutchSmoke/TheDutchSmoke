@@ -335,6 +335,82 @@ ${labels.join('\n')}
 </svg>`;
 }
 
+// What my two ArchiveTeam warriors have saved: a little computer per warrior on a shelf, next to a row of boxes, one
+// box per round number of GB (the same unit for both rows, so the rows compare). The last, open box is the one still
+// being filled. The total sits on the left as plain big text; the alt text carries all numbers.
+const BOX_UNITS = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000];
+const gbText = gb => `${Math.round(gb).toLocaleString('en-US')} GB`;
+export function boxUnit(maxGb) {
+  return BOX_UNITS.find(u => Math.ceil(maxGb / u) <= 12) ?? BOX_UNITS.at(-1);
+}
+
+function warriorFigure(t, x, base, i) {
+  // a small cousin of the computer in the header: heart face, blinking, on a little stand
+  return `<g transform="translate(${x} ${base}) scale(1.3)">
+<ellipse cx="0" cy="1" rx="34" ry="4.5" fill="${t.shade}" opacity=".55"/>
+<path d="M-7 -12L-9 -2H9L7 -12Z" fill="${t.soft}"/>
+<rect x="-17" y="-5" width="34" height="6" rx="3" fill="${t.chrome}" stroke="${t.line}" stroke-width="1.6"/>
+<rect x="-27" y="-47" width="54" height="38" rx="10" fill="${t.soft}"/>
+<rect x="-27" y="-50" width="54" height="38" rx="10" fill="${t.face}" stroke="${t.line}" stroke-width="1.6"/>
+<rect x="-21" y="-45" width="42" height="27" rx="6" fill="${t.screen}"/>
+<g transform="translate(0 -31) scale(0.78)">${heart(t.accent)}</g>
+<g class="blink" style="animation-delay:${i * 2.3}s"><circle cx="-3.4" cy="-33" r="1.3" fill="${t.face}"/><circle cx="3.4" cy="-33" r="1.3" fill="${t.face}"/></g>
+${i === 0
+    ? `<g transform="translate(22 -48) rotate(18) scale(0.34)" fill="${t.chrome}" stroke="${t.accent}" stroke-width="5" stroke-linejoin="round"><path d="M0 0C-17-23-43-19-36 1C-30 13-9 10 0 0ZM0 0C17-23 43-19 36 1C30 13 9 10 0 0Z"/><ellipse rx="7" ry="8"/></g>`
+    : `${star(23, -47, 0.55, t.accent, 'twinkle')}${star(33, -33, 0.3, t.soft, 'twinkle late')}`}
+</g>`;
+}
+
+function archive(root, t, a) {
+  const unit = boxUnit(Math.max(1, ...a.warriors.map(w => w.gb)));
+  const W = 1100, H = 240, x0 = 468, size = 32, step = 39;
+  const rows = a.warriors.map((w, i) => {
+    const base = 134 + i * 80, full = Math.floor(w.gb / unit), rest = w.gb - full * unit > 0.05 * unit;
+    const boxes = Array.from({ length: full }, (_, k) => {
+      const x = x0 + k * step, fill = k % 2 ? t.pot : t.soft, lid = k % 2 ? t.potRim : t.line;
+      return `<g transform="translate(${x} ${base})"><g class="pop" style="animation-delay:${(0.2 + i * 0.25 + k * 0.06).toFixed(2)}s">
+<rect x="0" y="${-size}" width="${size}" height="${size}" rx="5" fill="${fill}"/><rect x="-2" y="${-size}" width="${size + 4}" height="9" rx="3.5" fill="${lid}"/><rect x="${size / 2 - 3}" y="${-size}" width="6" height="15" rx="1" fill="${t.face}" opacity=".75"/></g></g>`;
+    });
+    const end = x0 + full * step;
+    const open = rest ? `<g transform="translate(${end} ${base})"><g class="pop" style="animation-delay:${(0.2 + i * 0.25 + full * 0.06).toFixed(2)}s">
+<path d="M0 ${-size + 6}V-4Q0 0 4 0H${size - 4}Q${size} 0 ${size} -4V${-size + 6}" fill="${t.bud}" stroke="${t.line}" stroke-width="1.6" stroke-dasharray="3 3"/>
+<path d="M0 ${-size + 6}L-6 ${-size - 1}M${size} ${-size + 6}L${size + 6} ${-size - 1}" stroke="${t.line}" stroke-width="2.2" stroke-linecap="round"/></g></g>` : '';
+    const lx = end + (rest ? step : 0) + 12;
+    return `<path d="M340 ${base + 1}H${lx - 14}" stroke="${t.line}" stroke-width="3" stroke-linecap="round"/>
+${warriorFigure(t, 398, base, i)}
+${boxes.join('\n')}${open}
+<text class="wn" x="${lx}" y="${base - 36}" fill="${t.muted}">${esc(w.name)}</text>
+<text class="wv" x="${lx}" y="${base - 7}" fill="${t.ink}">${esc(gbText(w.gb))}</text>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="t d">
+<title id="t">helping ArchiveTeam save the web</title><desc id="d">${esc(archiveAlt(a))}</desc>
+<style>
+${fontFace(root, 'Zen Maru Bold', 'zen-maru-bold.woff2', 700)}
+${fontFace(root, 'Zen Maru Black', 'zen-maru-black.woff2', 900)}
+${WINDOW_CSS}.big{font-family:'Zen Maru Black',sans-serif;font-size:54px;letter-spacing:-1px}
+.cap{font-family:'Zen Maru Bold',sans-serif;font-size:19px}.wn{font-family:'Zen Maru Bold',sans-serif;font-size:17px}
+.wv{font-family:'Zen Maru Black',sans-serif;font-size:24px}
+.pop{transform-box:fill-box;transform-origin:50% 100%;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 6s infinite}
+.twinkle{animation:twinkle 7s ease-in-out infinite}.late{animation-delay:-3s}
+@keyframes twinkle{0%,100%{opacity:.4}50%{opacity:1}}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@media (prefers-reduced-motion:reduce){.pop,.blink,.twinkle{animation:none}}
+</style>
+${frame(t, W, H, 26, 'helping ArchiveTeam save the web', `one box = ${unit.toLocaleString('en-US')} GB`, `
+<text class="big" x="48" y="138" fill="${t.ink}">${esc(gbText(a.total_gb))}</text>
+<text class="cap" x="50" y="176" fill="${t.muted}">archived so far by my</text>
+<text class="cap" x="50" y="202" fill="${t.muted}">two little warriors <tspan fill="${t.accent}">♡</tspan></text>
+${rows.join('\n')}`)}
+</svg>`;
+}
+
+export function archiveAlt(a) {
+  const each = a.warriors.map(w => `${gbText(w.gb)} by ${w.name}`).join(' and ');
+  return `Two little computers on a shelf, each next to a row of boxes: my ArchiveTeam warriors, which download websites before they disappear so they can be kept in the Internet Archive. Together they have archived ${gbText(a.total_gb)} so far: ${each}.`;
+}
+
 const ICONS = {
   'heart-merged': `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="-13 -13 26 26" role="img" aria-label="merged"><path d="M0 9C-3 6-12 0-12-6C-12-14-3-16 0-8C3-16 12-14 12-6C12 0 3 6 0 9Z" fill="#D81779"/></svg>`,
   'heart-open': `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="-13 -13 26 26" role="img" aria-label="open"><path d="M0 9C-3 6-12 0-12-6C-12-14-3-16 0-8C3-16 12-14 12-6C12 0 3 6 0 9Z" fill="none" stroke="#D81779" stroke-width="2.6" stroke-linejoin="round"/></svg>`,
@@ -347,7 +423,7 @@ ${star(524, 18, 0.32, t.accent)}<g transform="translate(550 20) scale(0.55)">${h
 </svg>`;
 }
 
-export function render(root, s) {
+export function render(root, s, archiveData) {
   let blooms = 0;
   for (const [mode, t] of Object.entries(THEMES)) {
     const h = header(root, t, s);
@@ -357,6 +433,7 @@ export function render(root, s) {
     write(root, `assets/pots-${mode}.svg`, pots(root, t, s));
     write(root, `assets/jar-${mode}.svg`, jar(root, t, mode, s));
     for (const p of PROJECTS) write(root, `assets/app-${p.key}-${mode}.svg`, appIcon(root, t, p));
+    if (archiveData) write(root, `assets/archive-${mode}.svg`, archive(root, t, archiveData));
   }
   for (const [name, svg] of Object.entries(ICONS)) write(root, `assets/${name}.svg`, svg);
 
@@ -378,5 +455,9 @@ export function render(root, s) {
     `<p><sub>the newest (filled heart = merged, outline = still waiting)</sub><br>\n${list}\n</p>`,
     `<br clear="right">`,
   ].join('\n\n');
-  return { stats, apps, lately };
+  // the archive window links to what an ArchiveTeam warrior is (links inside an SVG image don't work)
+  const archiveBlock = archiveData
+    ? `<a href="https://wiki.archiveteam.org/index.php/ArchiveTeam_Warrior"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/archive-dark.svg"><img src="assets/archive-light.svg" width="100%" alt="${esc(archiveAlt(archiveData))}"></picture></a>`
+    : null;
+  return { stats, apps, lately, ...(archiveBlock ? { archive: archiveBlock } : {}) };
 }
