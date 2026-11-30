@@ -61,9 +61,9 @@ async function warriorProjects() {
   return [...(j?.projects ?? []), ...(j?.XXXprojects ?? [])].map(p => String(p.name).toLowerCase()).filter(Boolean);
 }
 
-// The tracker's stats, and a mirror of the same stats.json that ArchiveTeam people use too. The tracker refuses
-// GitHub's runners (HTTP 403, seen 30-11-2026) but the mirror answers, with the same numbers to the byte. Once the
-// tracker refuses, the rest of the run goes to the mirror first.
+// The tracker's stats, and a mirror of the same stats.json that ArchiveTeam people use too (same numbers to the byte).
+// Once one refuses, the rest of the run asks the other first. Note: on 30-11-2026 both answered GitHub's hosted
+// runners with HTTP 403 (any User-Agent), while they answer normally elsewhere; the numbers then keep their last value.
 const SOURCES = ['https://v1.api.tracker.archiveteam.org', 'https://legacy-api.arpa.li'];
 let order = [...SOURCES];
 const used = new Map();
