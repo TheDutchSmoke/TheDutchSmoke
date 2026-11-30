@@ -1,0 +1,115 @@
+{
+  "total_gb": 3218.8,
+  "warriors": [
+    {
+      "name": "warrior one",
+      "gb": 1389.6
+    },
+    {
+      "name": "warrior two",
+      "gb": 1829.2
+    }
+  ],
+  "projects": [
+    {
+      "name": "telegram",
+      "gb": 1823.7,
+      "warriors": [
+        913.9,
+        909.8
+      ]
+    },
+    {
+      "name": "sinavideo",
+      "gb": 690,
+      "warriors": [
+        344.5,
+        345.5
+      ]
+    },
+    {
+      "name": "navertv",
+      "gb": 436.8,
+      "warriors": [
+        21.1,
+        415.7
+      ]
+    },
+    {
+      "name": "weebly",
+      "gb": 154.8,
+      "warriors": [
+        54.5,
+        100.3
+      ]
+    },
+    {
+      "name": "tenor",
+      "gb": 37.5,
+      "warriors": [
+        17.9,
+        19.6
+      ]
+    },
+    {
+      "name": "photohito",
+      "gb": 30.1,
+      "warriors": [
+        30.1,
+        0
+      ]
+    },
+    {
+      "name": "recroom",
+      "gb": 28.5,
+      "warriors": [
+        0,
+        28.5
+      ]
+    },
+    {
+      "name": "sogouwenwen",
+      "gb": 10.1,
+      "warriors": [
+        5,
+        5.1
+      ]
+    },
+    {
+      "name": "recursive",
+      "gb": 3.5,
+      "warriors": [
+        0.8,
+        2.7
+      ]
+    },
+    {
+      "name": "robloxgroups",
+      "gb": 2.3,
+      "warriors": [
+        1.2,
+        1.1
+      ]
+    },
+    {
+      "name": "instagram",
+      "gb": 1.1,
+      "warriors": [
+        0.6,
+        0.5
+      ]
+    },
+    {
+      "name": "blice",
+      "gb": 0.4,
+      "warriors": [
+        0,
+        0.4
+      ]
+    }
+  ],
+  "unit": "GB (10^9 bytes), as counted by the ArchiveTeam tracker",
+  "source": "https://tracker.archiveteam.org/",
+  "note": "Added up over every ArchiveTeam project whose tracker still exists; each number only ever goes up.",
+  "updated_at": "2026-11-30T10:40:25Z"
+}
