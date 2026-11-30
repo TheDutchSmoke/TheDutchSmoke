@@ -61,12 +61,34 @@ async function warriorProjects() {
   return [...(j?.projects ?? []), ...(j?.XXXprojects ?? [])].map(p => String(p.name).toLowerCase()).filter(Boolean);
 }
 
+// The tracker's stats, and a mirror of the same stats.json that ArchiveTeam people use too. The tracker refuses
+// GitHub's runners (HTTP 403, seen 30-11-2026) but the mirror answers, with the same numbers to the byte. Once the
+// tracker refuses, the rest of the run goes to the mirror first.
+const SOURCES = ['https://v1.api.tracker.archiveteam.org', 'https://legacy-api.arpa.li'];
+let order = [...SOURCES];
+const used = new Map();
+
+async function stats(name) {
+  let last;
+  for (const base of [...order]) {
+    try {
+      const j = await getJson(`${base}/${encodeURIComponent(name)}/stats.json`);
+      used.set(new URL(base).host, (used.get(new URL(base).host) ?? 0) + 1);
+      return j;
+    } catch (e) {
+      last = e;
+      if (e.message === '403' && order[0] === base) order = [...order.slice(1), base];
+    }
+  }
+  throw last;
+}
+
 // GB per warrior in one project, or null when the tracker can't be read (or no longer exists).
 const failures = new Map();
 const failed = why => { failures.set(why, (failures.get(why) ?? 0) + 1); return null; };
 async function projectBytes(name, downloaders) {
   try {
-    const j = await getJson(`https://v1.api.tracker.archiveteam.org/${encodeURIComponent(name)}/stats.json`);
+    const j = await stats(name);
     if (!j) return failed('no tracker (404)');
     if (typeof j.downloader_bytes !== 'object' || j.downloader_bytes === null) return failed('no downloader_bytes');
     return downloaders.map(d => round1((Number(j.downloader_bytes[d]) || 0) / GB));
@@ -153,6 +175,7 @@ export async function updateArchive(root, { token, now = new Date() } = {}) {
 
   console.log(`archiveteam: ${full ? 'full scan, ' : ''}read ${ok} of ${toRead.length} trackers; ` +
     `${projects.length} projects with work, ${Math.round(data.total_gb).toLocaleString('en-US')} GB in total` +
-    (failures.size ? ` (not read: ${[...failures].map(([why, n]) => `${n}x ${why}`).join(', ')})` : ''));
+    ` (via ${[...used].map(([host, n]) => `${host} ${n}x`).join(', ') || 'nothing'}` +
+    (failures.size ? `; not read: ${[...failures].map(([why, n]) => `${n}x ${why}`).join(', ')}` : '') + ')');
   return same ? old : data;
 }
