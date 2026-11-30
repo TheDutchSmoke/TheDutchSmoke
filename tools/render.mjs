@@ -433,7 +433,6 @@ export function render(root, s, archiveData) {
     write(root, `assets/pots-${mode}.svg`, pots(root, t, s));
     write(root, `assets/jar-${mode}.svg`, jar(root, t, mode, s));
     for (const p of PROJECTS) write(root, `assets/app-${p.key}-${mode}.svg`, appIcon(root, t, p));
-    if (archiveData) write(root, `assets/archive-${mode}.svg`, archive(root, t, archiveData));
   }
   for (const [name, svg] of Object.entries(ICONS)) write(root, `assets/${name}.svg`, svg);
 
@@ -455,9 +454,13 @@ export function render(root, s, archiveData) {
     `<p><sub>the newest (filled heart = merged, outline = still waiting)</sub><br>\n${list}\n</p>`,
     `<br clear="right">`,
   ].join('\n\n');
-  // the archive window links to what an ArchiveTeam warrior is (links inside an SVG image don't work)
-  const archiveBlock = archiveData
-    ? `<a href="https://wiki.archiveteam.org/index.php/ArchiveTeam_Warrior"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/archive-dark.svg"><img src="assets/archive-light.svg" width="100%" alt="${esc(archiveAlt(archiveData))}"></picture></a>`
-    : null;
+  const archiveBlock = archiveData ? renderArchive(root, archiveData) : null;
   return { stats, apps, lately, ...(archiveBlock ? { archive: archiveBlock } : {}) };
+}
+
+// Only the ArchiveTeam window: both pictures plus the README block. Also used on its own by tools/archive-update.mjs.
+export function renderArchive(root, archiveData) {
+  for (const [mode, t] of Object.entries(THEMES)) write(root, `assets/archive-${mode}.svg`, archive(root, t, archiveData));
+  // the archive window links to what an ArchiveTeam warrior is (links inside an SVG image don't work)
+  return `<a href="https://wiki.archiveteam.org/index.php/ArchiveTeam_Warrior"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/archive-dark.svg"><img src="assets/archive-light.svg" width="100%" alt="${esc(archiveAlt(archiveData))}"></picture></a>`;
 }
