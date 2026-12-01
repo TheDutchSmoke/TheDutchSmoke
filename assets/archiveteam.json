@@ -1,13 +1,13 @@
 {
-  "total_gb": 3229.6,
+  "total_gb": 3274.6,
   "warriors": [
     {
       "name": "warrior one",
-      "gb": 1396.8
+      "gb": 1434.1
     },
     {
       "name": "warrior two",
-      "gb": 1832.8
+      "gb": 1840.5
     }
   ],
   "projects": [
@@ -44,6 +44,14 @@
       ]
     },
     {
+      "name": "toneden",
+      "gb": 52.4,
+      "warriors": [
+        44.3,
+        8.1
+      ]
+    },
+    {
       "name": "tenor",
       "gb": 37.5,
       "warriors": [
@@ -76,11 +84,11 @@
       ]
     },
     {
-      "name": "toneden",
-      "gb": 8.4,
+      "name": "instagram",
+      "gb": 4.3,
       "warriors": [
-        7,
-        1.4
+        0.7,
+        3.6
       ]
     },
     {
@@ -89,14 +97,6 @@
       "warriors": [
         0.9,
         2.7
-      ]
-    },
-    {
-      "name": "instagram",
-      "gb": 3.3,
-      "warriors": [
-        0.7,
-        2.6
       ]
     },
     {
@@ -127,5 +127,5 @@
   "unit": "GB (10^9 bytes), as counted by the ArchiveTeam tracker",
   "source": "https://tracker.archiveteam.org/",
   "note": "Added up over every ArchiveTeam project whose tracker still exists; each number only ever goes up.",
-  "updated_at": "2026-12-01T00:32:16Z"
+  "updated_at": "2026-12-01T06:28:38Z"
 }
