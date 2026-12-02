@@ -87,6 +87,11 @@ function madeOf(nodes) {
     .sort((a, b) => b.lines - a.lines);
 }
 
+// A pull request whose title names an AI model or its maker is left out of the "newest" list. It still counts, and
+// its project is still in the list of projects.
+const AI_NAMES = /\b(claude|fable|opus|sonnet|haiku|chatgpt|gpt[-\w.]*|openai|codex|gemini|copilot|llms?|anthropics?)\b/i;
+export const namesAi = title => AI_NAMES.test(title);
+
 // Turn the raw API answer into the few numbers and items the page shows. Public, external work only.
 export function summarize(user, today = new Date()) {
   const cal = user.contributionsCollection.contributionCalendar;
@@ -127,6 +132,8 @@ export function summarize(user, today = new Date()) {
     open: prs.filter(p => p.status === 'open').length,
     repos: new Set(prs.map(p => p.repo)).size,
     prs,
+    // the same pull requests without the ones whose title names an AI model: what the "newest" list shows
+    newest: prs.filter(p => !namesAi(p.title)),
     // what those pull requests are made of
     made: madeOf(shown),
   };
