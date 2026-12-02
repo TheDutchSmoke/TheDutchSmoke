@@ -1,7 +1,7 @@
 // Version A: "my little corner". The pink browser window with the heart-faced computer, refined, plus a desk plant
 // whose blossoms follow the number of active days in the last 30 days, a row of pots for the last 12 weeks and a jam
 // jar of what my pull requests are made of.
-import { esc, fontFace, write, plural, clip, PROJECTS, helpedLinks, MONTHS } from './lib.mjs';
+import { esc, fontFace, write, plural, clip, rng, PROJECTS, helpedLinks, MONTHS } from './lib.mjs';
 
 const THEMES = {
   light: {
@@ -21,9 +21,25 @@ const PHRASES = ['welcome to my little corner ♡', 'self-hosting little things'
 const heart = (fill, extra = '') => `<path ${extra} d="M0 9C-3 6-12 0-12-6C-12-14-3-16 0-8C3-16 12-14 12-6C12 0 3 6 0 9Z" fill="${fill}"/>`;
 const star = (x, y, s, fill, cls = '') =>
   `<path class="${cls}" transform="translate(${x} ${y}) scale(${s})" d="M0-12Q2-2 12 0Q2 2 0 12Q-2 2-12 0Q-2-2 0-12Z" fill="${fill}"/>`;
-const blossom = (t, r) =>
-  [0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="${-r * 0.9}" rx="${r * 0.7}" ry="${r}" transform="rotate(${a})"/>`).join('') +
-  `<circle r="${r * 0.42}" fill="${t.accent}"/>`;
+const n1 = v => +v.toFixed(1);
+// A blossom: petals around a heart of accent pink. No two are quite alike: each is turned its own way and its petals
+// differ a little in length and width. `rand` is seeded, so a blossom looks the same on every run. The kinds differ in
+// how many petals they have, how wide a petal is against its length and how big the heart is.
+const BLOOMS = {
+  five: { petals: 5, wide: 0.7, heart: 0.42 },
+  six: { petals: 6, wide: 0.54, heart: 0.36 },
+  four: { petals: 4, wide: 0.86, heart: 0.4 },
+  many: { petals: 8, wide: 0.38, heart: 0.48 },
+};
+function blossom(t, r, rand, kind = 'five', look = 0) {
+  const b = BLOOMS[kind], step = 360 / b.petals, turn = rand() * step;
+  const petals = Array.from({ length: b.petals }, (_, k) => {
+    const a = turn + k * step + (rand() - 0.5) * step * 0.14, len = r * (0.9 + rand() * 0.2), wide = r * (b.wide - 0.07 + rand() * 0.14);
+    return `<ellipse cx="0" cy="${n1(-len * 0.9)}" rx="${n1(wide)}" ry="${n1(len)}" transform="rotate(${Math.round(a)})"/>`;
+  }).join('');
+  // `look` moves the heart off the middle: a head that nods shows it lower down
+  return `${petals}<circle cx="${n1((rand() - 0.5) * r * 0.16)}" cy="${n1((rand() - 0.5) * r * 0.16 + look * r)}" r="${n1(r * b.heart)}" fill="${t.accent}"/>`;
+}
 
 // The plant: three stems, leaves, and nine places where a blossom (or a closed bud) can sit.
 const SLOTS = [
@@ -39,7 +55,7 @@ function plant(t, blooms) {
   ];
   const leaves = [[968, 180, -38, 15], [1004, 196, 34, 14], [958, 140, -20, 12], [1024, 150, 30, 12], [992, 120, 8, 11], [975, 205, -60, 10]];
   const parts = SLOTS.map(([x, y, r], i) => i < blooms
-    ? `<g transform="translate(${x} ${y})"><g class="bloom" style="animation-delay:${(0.35 + i * 0.22).toFixed(2)}s" fill="${t.soft}">${blossom(t, r)}</g></g>`
+    ? `<g transform="translate(${x} ${y})"><g class="bloom" style="animation-delay:${(0.35 + i * 0.22).toFixed(2)}s" fill="${t.soft}">${blossom(t, r, rng(`blossom ${i}`))}</g></g>`
     : `<g transform="translate(${x} ${y})"><ellipse rx="${(r * 0.42).toFixed(1)}" ry="${(r * 0.62).toFixed(1)}" fill="${t.bud}"/><path d="M${-r * 0.42} ${r * 0.2}Q0 ${r * 0.75} ${r * 0.42} ${r * 0.2}" fill="${t.leaf}"/></g>`);
   return `<g class="sway">
 ${stems.map(d => `<path d="${d}" fill="none" stroke="${t.leafDeep}" stroke-width="3" stroke-linecap="round"/>`).join('\n')}
@@ -116,10 +132,6 @@ ${PHRASES.map((p, i) => `<text class="phrase p${i}" x="56" y="208" fill="${i % 2
 <path d="M690 278H1072" stroke="${t.line}" stroke-width="2" stroke-linecap="round"/>
 ${computer(t)}
 ${plant(t, blooms)}
-${star(668, 104, 1.1, t.accent, 'twinkle')}
-${star(1050, 232, 0.8, t.accent, 'twinkle late')}
-${star(892, 78, 0.6, t.accent, 'twinkle late')}
-<circle cx="640" cy="236" r="2.5" fill="${t.soft}"/><circle cx="1012" cy="64" r="2.5" fill="${t.soft}"/>
 </g>
 <rect x="1" y="1" width="1098" height="298" rx="26" fill="none" stroke="${t.line}" stroke-width="2"/>
 </svg>`,
@@ -181,6 +193,130 @@ ${body}
 <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="${rx}" fill="none" stroke="${t.line}" stroke-width="2"/>`;
 }
 
+// Which pot a week stands in and how its plant grows follow from the week's date, so a week keeps its plant for as long
+// as it is on the shelf and nothing jumps around from one day to the next.
+// Pot shapes around the middle of their foot: width at the top and at the foot, height, width and height of the rim.
+const POT_SHAPES = {
+  plain: { top: 40, foot: 30, h: 24, rim: 46, lip: 9 },
+  squat: { top: 46, foot: 35, h: 19, rim: 52, lip: 8 },
+  tall: { top: 35, foot: 27, h: 29, rim: 40, lip: 7 },
+  round: { top: 38, foot: 31, h: 24, rim: 44, lip: 7, belly: 2 },
+};
+// Thirteen pots in the order they come round, one more than there are weeks on the sill, so no two on it are the same.
+const POT_ROW = [
+  ['plain', 'pink'], ['squat', 'lilac', 'band'], ['tall', 'pale'], ['round', 'pink', 'saucer'], ['plain', 'lilac', 'chip'],
+  ['squat', 'pale'], ['round', 'lilac'], ['tall', 'pink', 'band'], ['plain', 'pale', 'label'], ['squat', 'pink', 'saucer'],
+  ['tall', 'lilac'], ['round', 'pale', 'band'], ['plain', 'lilac', 'saucer'],
+];
+const potTone = (t, tone) => ({ pink: [t.soft, t.line], lilac: [t.pot, t.potRim], pale: [t.bud, t.soft] })[tone];
+
+function pot(t, [shape, tone, extra], rand) {
+  const p = POT_SHAPES[shape], [body, rim] = potTone(t, tone);
+  const top = p.top + (rand() - 0.5) * 3, foot = p.foot + (rand() - 0.5) * 3, h = p.h + (rand() - 0.5) * 2.4, tilt = (rand() - 0.5) * 3.2;
+  const lift = extra === 'saucer' ? 3 : 0, b = p.belly ?? 0;
+  const side = b
+    ? `M${n1(-top / 2)} ${n1(-h)}H${n1(top / 2)}Q${n1(top / 2 + b)} ${n1(-h * 0.45)} ${n1(foot / 2)} -3Q${n1(foot / 2 - 1)} 0 ${n1(foot / 2 - 4)} 0H${n1(-foot / 2 + 4)}Q${n1(-foot / 2 + 1)} 0 ${n1(-foot / 2)} -3Q${n1(-top / 2 - b)} ${n1(-h * 0.45)} ${n1(-top / 2)} ${n1(-h)}Z`
+    : `M${n1(-top / 2)} ${n1(-h)}H${n1(top / 2)}L${n1(foot / 2)} 0H${n1(-foot / 2)}Z`;
+  const y0 = -h - p.lip + 3, r = p.lip / 2, w = p.rim / 2;
+  // a chipped rim: a small bite out of its top edge
+  const lipPath = extra === 'chip'
+    ? `<path d="M${n1(-w + r)} ${n1(y0)}H${n1(w * 0.36)}l2.6 3.4l3.2-1.6l1.6-1.8H${n1(w - r)}a${r} ${r} 0 0 1 0 ${p.lip}H${n1(-w + r)}a${r} ${r} 0 0 1 0 ${-p.lip}Z" fill="${rim}"/>`
+    : `<rect x="${n1(-w)}" y="${n1(y0)}" width="${p.rim}" height="${p.lip}" rx="${r}" fill="${rim}"/>`;
+  const widthAt = f => top + (foot - top) * f + (b ? b * 1.6 * Math.sin(Math.PI * f) : 0);
+  let more = '';
+  if (extra === 'band') { const f = 0.5 + (rand() - 0.5) * 0.16, bw = widthAt(f) - 1; more = `<path d="M${n1(-bw / 2)} ${n1(-h * (1 - f))}H${n1(bw / 2)}" stroke="${rim}" stroke-width="4.2"/>`; }
+  if (extra === 'label') more = `<g transform="translate(${n1(1 + rand() * 3)} ${n1(-h * 0.46)}) rotate(${n1(-9 + rand() * 5)})"><rect x="-6.5" y="-4.6" width="13" height="9.2" rx="1.6" fill="${t.face}"/><path d="M-3.4 -.9H3.6M-3.4 1.8H1.2" stroke="${t.line}" stroke-width="1.2" stroke-linecap="round"/></g>`;
+  const saucer = extra === 'saucer' ? `<rect x="${n1(-foot / 2 - 6)}" y="-3.4" width="${n1(foot + 12)}" height="4.4" rx="2.2" fill="${rim}"/>` : '';
+  return {
+    soil: -(h + lift + 2),
+    svg: `${saucer}<g transform="translate(0 ${-lift}) rotate(${n1(tilt)})"><path d="${side}" fill="${body}"/>${more}${lipPath}</g>`,
+  };
+}
+
+// Fourteen plants in the order they come round, one more than the pots, so pot and plant meet in a new pair every
+// time. How one grows, as shares of its height: where its tip ends up to the side (lean) and how far the stem bows out
+// on the way. Its leaves: how far up the stem, which side, how big, how far they hang, and their shape (slim, round).
+// Its blossom: the kind, a paler pink, a head that nods to one side, or two small heads in place of one big one.
+// Some carry a bud that is not open yet, and one or two have dropped a petal on the sill.
+const PLANTS = [
+  { lean: 0.05, bow: -0.07, leaves: [[0.42, -1, 1, 30], [0.68, 1, 0.9, 26]], kind: 'five' },
+  { lean: -0.12, bow: 0.1, leaves: [[0.34, 1, 1.2, 36, 0.36]], kind: 'six', nod: -1 },
+  { lean: 0.12, bow: -0.12, leaves: [[0.5, -1, 1.05, 22], [0.53, 1, 0.9, 26]], kind: 'four' },
+  { lean: 0, bow: 0.13, leaves: [[0.3, 1, 1, 28], [0.52, -1, 0.95, 32]], kind: 'five', twin: true },
+  { lean: -0.07, bow: -0.03, leaves: [[0.22, -1, 1.3, 62, 0.4]], kind: 'many', bud: [0.4, 1] },
+  { lean: 0.1, bow: 0.08, leaves: [[0.45, 1, 1, 38, 0.56], [0.7, -1, 0.95, 24, 0.56]], kind: 'five', pale: true, drop: 1 },
+  { lean: -0.03, bow: -0.11, leaves: [[0.3, -1, 0.9, 18], [0.5, 1, 1.2, 46]], kind: 'six' },
+  { lean: 0.15, bow: 0.04, leaves: [[0.26, 1, 1.1, 42], [0.6, -1, 0.8, 8]], kind: 'four', pale: true, nod: 1 },
+  { lean: -0.1, bow: 0.02, leaves: [[0.36, -1, 1, 26], [0.37, 1, 1, 30], [0.66, -1, 0.75, 16]], kind: 'five', bud: [0.4, 1] },
+  { lean: 0.03, bow: -0.14, leaves: [[0.62, 1, 1.15, 30, 0.36]], kind: 'many' },
+  { lean: -0.14, bow: -0.06, leaves: [[0.28, 1, 1, 50], [0.5, -1, 0.9, 20]], kind: 'six', twin: true, pale: true },
+  { lean: 0.08, bow: 0.12, leaves: [[0.4, -1, 1.25, 34, 0.56], [0.74, 1, 0.7, 14, 0.56]], kind: 'four', drop: -1 },
+  { lean: -0.02, bow: 0.06, leaves: [[0.2, 1, 1.2, 58, 0.38], [0.46, -1, 1, 26, 0.38], [0.7, 1, 0.8, 18, 0.38]], kind: 'many', pale: true },
+  { lean: 0.13, bow: -0.02, leaves: [[0.34, -1, 1.05, 28], [0.58, 1, 0.95, 32]], kind: 'five', nod: 1 },
+];
+
+function potPlant(t, wk, i, x, base, max, scale) {
+  const week = Math.floor(Date.parse(wk.start) / 6048e5), rand = rng(wk.start);
+  const p = pot(t, POT_ROW[week % POT_ROW.length], rand);
+  const h = wk.n ? 16 + (62 * Math.log2(1 + wk.n)) / scale : 0;
+  const blooms = wk.n === 0 ? 0 : wk.n < max / 3 ? 1 : wk.n < (2 * max) / 3 ? 2 : 3;
+  const at = (dx, dy) => `${n1(x + dx)} ${n1(base + p.soil + dy)}`;
+  let grown, fallen = '';
+  if (!h) grown = `<circle cx="${n1(x - 4)}" cy="${n1(base + p.soil - 2)}" r="1.6" fill="${t.leafDeep}"/><circle cx="${n1(x + 3)}" cy="${n1(base + p.soil - 3)}" r="1.4" fill="${t.leafDeep}"/>`;
+  else {
+    const pl = PLANTS[week % PLANTS.length], petal = pl.pale ? t.bud : t.soft;
+    const tip = [(pl.lean + (rand() - 0.5) * 0.05) * h, -h], mid = [tip[0] / 2 + (pl.bow + (rand() - 0.5) * 0.04) * h, -h * 0.55];
+    // a point on the stem, 0 at the soil and 1 at the tip
+    const on = f => [2 * (1 - f) * f * mid[0] + f * f * tip[0], 2 * (1 - f) * f * mid[1] + f * f * tip[1]];
+    const small = Math.min(1, 0.62 + h / 130), green = `fill="none" stroke="${t.leafDeep}" stroke-linecap="round"`;
+    const leaves = pl.leaves.map(([f, side, size, hang, shape = 0.45]) => {
+      const [px, py] = on(Math.min(0.9, f + (rand() - 0.5) * 0.08)), rx = 8 * size * small * (0.92 + rand() * 0.16), a = (hang + (rand() - 0.5) * 10) * Math.PI / 180;
+      const cx = px + side * rx * Math.cos(a), cy = py + rx * Math.sin(a);
+      // a leaf that would hang into the pot is left out
+      if (cy + rx * Math.sin(a) > -5) return '';
+      return `<ellipse cx="${n1(x + cx)}" cy="${n1(base + p.soil + cy)}" rx="${n1(rx)}" ry="${n1(rx * shape)}" transform="rotate(${n1(side * a * 180 / Math.PI)} ${at(cx, cy)})" fill="${t.leaf}"/>`;
+    });
+    const stalks = [], heads = [];
+    const head = (dx, dy, r, turn = 0) => heads.push(`<g transform="translate(${at(dx, dy)})${turn ? ` rotate(${turn}) scale(1 .7)` : ''}"><g class="bloom" style="animation-delay:${(0.5 + i * 0.12 + heads.length * 0.15).toFixed(2)}s" fill="${petal}">${blossom(t, r * (0.94 + rand() * 0.12), rand, pl.kind, turn ? 0.3 : 0)}</g></g>`);
+    let stem = `M${at(0, 0)}Q${at(mid[0], mid[1])} ${at(tip[0], tip[1])}`;
+    if (pl.twin && h > 30) {
+      // two small heads on a fork in place of one big one; the right one is the top of the plant
+      const [fx, fy] = on(0.66), l = [tip[0] - 12 * small, tip[1] + 6], rgt = [tip[0] + 8 * small, tip[1]];
+      stem = `M${at(0, 0)}Q${at(mid[0] * 0.9, mid[1] * 0.8)} ${at(fx, fy)}`;
+      stalks.push(`<path d="M${at(fx, fy)}Q${at(l[0] + 1, fy - 2)} ${at(l[0], l[1])}M${at(fx, fy)}Q${at(rgt[0] + 1, fy - 3)} ${at(rgt[0], rgt[1])}" ${green} stroke-width="2.2"/>`);
+      head(l[0], l[1], 6.2); head(rgt[0], rgt[1], 5.8);
+    } else if (pl.nod && h > 30) {
+      // the stem goes over the top and the head hangs from it, looking down
+      const hx = tip[0] + pl.nod * 9 * small, hy = tip[1] + 6.5 * small;
+      stem += `Q${at(tip[0] + pl.nod * 6 * small, tip[1] - 2.5)} ${at(hx, hy)}`;
+      head(hx, hy + 1.5, 8.6, pl.nod * 38);
+    } else head(tip[0], tip[1], 9);
+    // a busier week gives a second and a third blossom, each on a little side shoot of its own
+    const first = pl.bud ? -pl.bud[1] : rand() < 0.5 ? -1 : 1;
+    [[0.5, first, 7], [0.27, -first, 6]].slice(0, blooms - 1).forEach(([f, side, r]) => {
+      const [px, py] = on(f), reach = (14 + rand() * 4) * small, rise = (8 + rand() * 5) * small, ex = px + side * reach, ey = py - rise;
+      stalks.push(`<path d="M${at(px, py)}Q${at(px + side * reach * 0.95, py - rise * 0.1)} ${at(ex, ey)}" ${green} stroke-width="2"/>`);
+      head(ex, ey, r);
+    });
+    let bud = '';
+    if (pl.bud && h > 44) {
+      const [f, side] = pl.bud, [px, py] = on(f), ex = px + side * 10 * small, ey = py - 9 * small;
+      stalks.push(`<path d="M${at(px, py)}Q${at(px + side * 9 * small, py - 1)} ${at(ex, ey)}" ${green} stroke-width="2"/>`);
+      bud = `<g transform="translate(${at(ex, ey - 3)}) rotate(${side * 16})"><ellipse rx="3.5" ry="5.2" fill="${petal}"/><path d="M-3.5 1.6Q0 6.6 3.5 1.6Q0 3.4 -3.5 1.6Z" fill="${t.leaf}" stroke="${t.leaf}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+    }
+    if (pl.drop) fallen = `<ellipse cx="${n1(x + pl.drop * (27 + rand() * 5))}" cy="${n1(sillAt(x + pl.drop * 29) - 2.6)}" rx="5" ry="2.7" transform="rotate(${n1(pl.drop * (8 + rand() * 14))} ${n1(x + pl.drop * 29)} ${n1(sillAt(x + pl.drop * 29) - 2.6)})" fill="${petal}"/>`;
+    grown = `<g class="grow" style="animation-delay:${(i * 0.12).toFixed(2)}s;transform-origin:${at(0, 0).replace(' ', 'px ')}px">
+<path d="${stem}" ${green} stroke-width="2.6"/>
+${stalks.join('')}${leaves.join('')}${bud}
+${heads.join('')}</g>`;
+  }
+  return `${grown}
+<g transform="translate(${n1(x)} ${n1(base)})">${p.svg}</g>${fallen}`;
+}
+
+// the shelf is straight; a dropped petal lies on it
+const sillAt = () => 177;
+
 // The last 12 weeks as a row of little pots on a shelf: the busier the week, the taller the plant and the more it blooms.
 function pots(root, t, s) {
   const w = s.weekly, n = w.length, x0 = 110, step = (1100 - 2 * x0) / (n - 1);
@@ -188,22 +324,11 @@ function pots(root, t, s) {
   const max = Math.max(1, ...w.map(x => x.n)), scale = Math.log2(1 + max);
   let lastMonth = '';
   const items = w.map((wk, i) => {
-    const x = x0 + i * step, h = wk.n ? 16 + (62 * Math.log2(1 + wk.n)) / scale : 0;
-    const blooms = wk.n === 0 ? 0 : wk.n < max / 3 ? 1 : wk.n < (2 * max) / 3 ? 2 : 3;
+    const x = x0 + i * step;
     const month = MONTHS[Number(wk.start.slice(5, 7)) - 1];
     const label = month !== lastMonth ? `<text class="m" x="${x.toFixed(1)}" y="196" text-anchor="middle" fill="${t.muted}">${month}</text>` : '';
     lastMonth = month;
-    const top = 150 - h;
-    const flowers = [[0, top, 9], [-11, top + h * 0.35, 7], [11, top + h * 0.55, 6]].slice(0, blooms)
-      .map(([dx, y, r], k) => `<g transform="translate(${(x + dx).toFixed(1)} ${y.toFixed(1)})"><g class="bloom" style="animation-delay:${(0.5 + i * 0.12 + k * 0.15).toFixed(2)}s" fill="${t.soft}">${blossom(t, r)}</g></g>`).join('');
-    const plant = h ? `<g class="grow" style="animation-delay:${(i * 0.12).toFixed(2)}s;transform-origin:${x.toFixed(1)}px 150px">
-<path d="M${x.toFixed(1)} 150V${top.toFixed(1)}" stroke="${t.leafDeep}" stroke-width="2.6" stroke-linecap="round"/>
-<ellipse cx="${(x - 7).toFixed(1)}" cy="${(150 - h * 0.45).toFixed(1)}" rx="8" ry="3.6" transform="rotate(-30 ${(x - 7).toFixed(1)} ${(150 - h * 0.45).toFixed(1)})" fill="${t.leaf}"/>
-<ellipse cx="${(x + 7).toFixed(1)}" cy="${(150 - h * 0.7).toFixed(1)}" rx="8" ry="3.6" transform="rotate(30 ${(x + 7).toFixed(1)} ${(150 - h * 0.7).toFixed(1)})" fill="${t.leaf}"/>
-${flowers}</g>` : `<circle cx="${(x - 4).toFixed(1)}" cy="148" r="1.6" fill="${t.leafDeep}"/><circle cx="${(x + 3).toFixed(1)}" cy="147" r="1.4" fill="${t.leafDeep}"/>`;
-    return `${plant}
-<path d="M${(x - 20).toFixed(1)} 152H${(x + 20).toFixed(1)}L${(x + 15).toFixed(1)} 176H${(x - 15).toFixed(1)}Z" fill="${i % 2 ? t.pot : t.soft}"/>
-<rect x="${(x - 23).toFixed(1)}" y="146" width="46" height="9" rx="4.5" fill="${i % 2 ? t.potRim : t.line}"/>${label}`;
+    return potPlant(t, wk, i, x, 176, max, scale) + label;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="272" viewBox="0 0 1100 272" role="img" aria-label="${esc(`My last 12 weeks as a row of pots, one per week, the busier the week the taller the plant: ${w.map(x => x.n).join(', ')} contributions.`)}">
 <style>${fontFace(root, 'Zen Maru Bold', 'zen-maru-bold.woff2', 700)}.m{font-family:'Zen Maru Bold',sans-serif;font-size:17px}${WINDOW_CSS}
@@ -419,7 +544,7 @@ const ICONS = {
 function divider(t) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="36" viewBox="0 0 1100 36" aria-hidden="true">
 <path d="M0 18H500M600 18H1100" stroke="${t.line}"/>
-${star(524, 18, 0.32, t.accent)}<g transform="translate(550 20) scale(0.55)">${heart(t.accent)}</g>${star(576, 18, 0.32, t.accent)}
+<g transform="translate(550 20) scale(0.55)">${heart(t.accent)}</g>
 </svg>`;
 }
 
@@ -443,7 +568,7 @@ export function render(root, s, archiveData) {
   ].join(' &nbsp;·&nbsp; ')}<br>\n<b>${s.merged}</b> ${s.merged === 1 ? 'pull request' : 'pull requests'} merged${s.open ? ` and <b>${s.open}</b> still waiting` : ''} in other people's projects</sub></p>`;
   const apps = `<p align="center">${PROJECTS.map(p =>
     `<a href="${p.url}"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/app-${p.key}-dark.svg"><img src="assets/app-${p.key}-light.svg" width="120" alt="${esc(p.name)}: ${esc(p.long)}"></picture></a>`).join('&nbsp;')}</p>`;
-  const list = s.prs.slice(0, 4).map(p =>
+  const list = s.newest.slice(0, 4).map(p =>
     `<img src="assets/heart-${p.status}.svg" width="13" height="13" alt="${p.status}"> &nbsp;<a href="${p.url}"><b>${esc(p.repo.split('/')[1])}</b> #${p.number}</a> &nbsp;${esc(clip(p.title, 60))}`,
   ).join('<br>\n');
   const { layers, pinch } = jarParts(s);

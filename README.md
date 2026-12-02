@@ -1,7 +1,7 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img src="assets/header-light.svg" width="100%" alt="hi, i'm TheDutchSmoke. A pink browser window with a little heart-faced computer and a plant that blooms when I've been busy."></picture>
 
 <!-- live:stats -->
-<p align="center"><sub><b>28</b> active days in the last month, so the plant has 9 blossoms &nbsp;·&nbsp; <b>1,912</b> contributions in the last year<br>
+<p align="center"><sub><b>28</b> active days in the last month, so the plant has 9 blossoms &nbsp;·&nbsp; <b>1,924</b> contributions in the last year<br>
 <b>7</b> pull requests merged and <b>9</b> still waiting in other people's projects</sub></p>
 <!-- /live:stats -->
 
@@ -19,9 +19,9 @@ I run a couple of small servers, build tools and games for fun, and now and then
 
 <p><sub>the newest (filled heart = merged, outline = still waiting)</sub><br>
 <img src="assets/heart-open.svg" width="13" height="13" alt="open"> &nbsp;<a href="https://github.com/KartikLabhshetwar/better-shot/pull/199"><b>better-shot</b> #199</a> &nbsp;Fix deleting share links created with direct file links<br>
-<img src="assets/heart-open.svg" width="13" height="13" alt="open"> &nbsp;<a href="https://github.com/giovannicoppola/alfred-aeye/pull/4"><b>alfred-aeye</b> #4</a> &nbsp;Show the Claude Fable weekly limit as its own row (0.3.0)<br>
 <img src="assets/heart-merged.svg" width="13" height="13" alt="merged"> &nbsp;<a href="https://github.com/crmne/zapfast/pull/770"><b>zapfast</b> #770</a> &nbsp;Add Dutch interface translation<br>
-<img src="assets/heart-merged.svg" width="13" height="13" alt="merged"> &nbsp;<a href="https://github.com/crmne/fastframe/pull/70"><b>fastframe</b> #70</a> &nbsp;Use Metal as the first renderer on macOS with wgpu
+<img src="assets/heart-merged.svg" width="13" height="13" alt="merged"> &nbsp;<a href="https://github.com/crmne/fastframe/pull/70"><b>fastframe</b> #70</a> &nbsp;Use Metal as the first renderer on macOS with wgpu<br>
+<img src="assets/heart-open.svg" width="13" height="13" alt="open"> &nbsp;<a href="https://github.com/crmne/spotifast/pull/1244"><b>spotifast</b> #1244</a> &nbsp;Use Metal for smoother scrolling on macOS
 </p>
 
 <br clear="right">
