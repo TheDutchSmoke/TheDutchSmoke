@@ -28,7 +28,7 @@ I run a couple of small servers, build tools and games for fun, and now and then
 <!-- /live:lately -->
 
 <!-- live:archive -->
-<a href="https://wiki.archiveteam.org/index.php/ArchiveTeam_Warrior"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/archive-dark.svg"><img src="assets/archive-light.svg" width="100%" alt="Two little computers on a shelf, each next to a row of boxes: my ArchiveTeam warriors, which download websites before they disappear so they can be kept in the Internet Archive. Together they have archived 3,311 GB so far: 1,452 GB by warrior one and 1,858 GB by warrior two."></picture></a>
+<a href="https://wiki.archiveteam.org/index.php/ArchiveTeam_Warrior"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/archive-dark.svg"><img src="assets/archive-light.svg" width="100%" alt="Two little computers on a shelf, each next to a row of boxes: my ArchiveTeam warriors, which download websites before they disappear so they can be kept in the Internet Archive. Together they have archived 3,318 GB so far: 1,456 GB by warrior one and 1,862 GB by warrior two."></picture></a>
 <!-- /live:archive -->
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/divider-dark.svg"><img src="assets/divider-light.svg" width="100%" alt=""></picture>
