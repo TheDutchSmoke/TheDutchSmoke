@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="540" height="362" viewBox="0 0 540 362" role="img" aria-labelledby="t d">
-<title id="t">what my pull requests are made of</title><desc id="d">A jam jar in layers, one per language, by lines changed: Swift 43%, Dutch (my translations) 33%, Rust 22%, with a pinch of Python and Objective-C on top.</desc>
+<title id="t">what my pull requests are made of</title><desc id="d">A jam jar in layers, one per language, by lines changed: Swift 42%, Dutch (my translations) 33%, Rust 24%, with a pinch of Python and Objective-C on top.</desc>
 <defs>
 <clipPath id="in"><path d="M126 86V96C126 112 82 112 82 140V268Q82 300 114 300H226Q258 300 258 268V140C258 112 214 112 214 96V86Z"/></clipPath>
 <pattern id="cloth" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="#FFE0EF"/><rect width="6" height="12" fill="#F5ADCF" opacity=".5"/><rect width="12" height="6" fill="#F5ADCF" opacity=".5"/></pattern>
@@ -31,8 +31,8 @@
 <path d="M126 86V96C126 112 82 112 82 140V268Q82 300 114 300H226Q258 300 258 268V140C258 112 214 112 214 96V86Z" fill="#FFF7FB"/>
 <g clip-path="url(#in)">
 <path class="pour" style="animation-delay:1.35s" d="M60 152.0Q71 149.0 82 152.0Q93 155.0 104 152.0Q115 149.0 126 152.0Q137 155.0 148 152.0Q159 149.0 170 152.0Q181 155.0 192 152.0Q203 149.0 214 152.0Q225 155.0 236 152.0Q247 149.0 258 152.0Q269 155.0 280 152.0V310H60Z" fill="#D9478F" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2.5"/>
-<path class="pour" style="animation-delay:0.80s" d="M60 216.8Q71 219.8 82 216.8Q93 213.8 104 216.8Q115 219.8 126 216.8Q137 213.8 148 216.8Q159 219.8 170 216.8Q181 213.8 192 216.8Q203 219.8 214 216.8Q225 213.8 236 216.8Q247 219.8 258 216.8Q269 213.8 280 216.8V310H60Z" fill="#E9892B" stroke="#FFF7FB" stroke-opacity="1" stroke-width="2.5"/>
-<path class="pour" style="animation-delay:0.25s" d="M60 266.6Q71 263.6 82 266.6Q93 269.6 104 266.6Q115 263.6 126 266.6Q137 269.6 148 266.6Q159 263.6 170 266.6Q181 269.6 192 266.6Q203 263.6 214 266.6Q225 269.6 236 266.6Q247 263.6 258 266.6Q269 269.6 280 266.6V310H60Z" fill="#7F63D8" stroke="#FFF7FB" stroke-opacity="1" stroke-width="2.5"/>
+<path class="pour" style="animation-delay:0.80s" d="M60 215.4Q71 218.4 82 215.4Q93 212.4 104 215.4Q115 218.4 126 215.4Q137 212.4 148 215.4Q159 218.4 170 215.4Q181 212.4 192 215.4Q203 218.4 214 215.4Q225 212.4 236 215.4Q247 218.4 258 215.4Q269 212.4 280 215.4V310H60Z" fill="#E9892B" stroke="#FFF7FB" stroke-opacity="1" stroke-width="2.5"/>
+<path class="pour" style="animation-delay:0.25s" d="M60 264.1Q71 261.1 82 264.1Q93 267.1 104 264.1Q115 261.1 126 264.1Q137 267.1 148 264.1Q159 261.1 170 264.1Q181 267.1 192 264.1Q203 261.1 214 264.1Q225 267.1 236 264.1Q247 261.1 258 264.1Q269 267.1 280 264.1V310H60Z" fill="#7F63D8" stroke="#FFF7FB" stroke-opacity="1" stroke-width="2.5"/>
 <rect x="95" y="128" width="9" height="122" rx="4.5" fill="#FFFFFF" opacity="0.5"/>
 <rect x="95" y="260" width="9" height="12" rx="4.5" fill="#FFFFFF" opacity="0.5"/>
 </g>
@@ -53,13 +53,13 @@
 <path d="M240 147Q262 113 284 113.0" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round"/>
 <text class="note" x="294" y="119.5" fill="#865B7C">+ a pinch of</text>
 <text class="note" x="294" y="142.5" fill="#865B7C">Python and Objective-C</text>
-<circle cx="266" cy="184.4" r="3" fill="#EDBDD7"/><path d="M266 184.4L280 184.4H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="lab" x="294" y="193.4" fill="#502A49">Swift<tspan class="pct" dx="10" fill="#865B7C">43%</tspan></text>
-<circle cx="266" cy="241.7" r="3" fill="#EDBDD7"/><path d="M266 241.7L280 231.7H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="lab" x="294" y="240.7" fill="#502A49">Dutch<tspan class="pct" dx="10" fill="#865B7C">33%</tspan></text>
-<text class="note" x="294" y="264.7" fill="#865B7C">my translations</text>
-<circle cx="266" cy="283.3" r="3" fill="#EDBDD7"/><path d="M266 283.3L280 287.7H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="lab" x="294" y="296.7" fill="#502A49">Rust<tspan class="pct" dx="10" fill="#865B7C">22%</tspan></text>
+<circle cx="266" cy="183.7" r="3" fill="#EDBDD7"/><path d="M266 183.7L280 183.7H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="lab" x="294" y="192.7" fill="#502A49">Swift<tspan class="pct" dx="10" fill="#865B7C">42%</tspan></text>
+<circle cx="266" cy="239.8" r="3" fill="#EDBDD7"/><path d="M266 239.8L280 229.8H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="lab" x="294" y="238.8" fill="#502A49">Dutch<tspan class="pct" dx="10" fill="#865B7C">33%</tspan></text>
+<text class="note" x="294" y="262.8" fill="#865B7C">my translations</text>
+<circle cx="266" cy="282.1" r="3" fill="#EDBDD7"/><path d="M266 282.1L280 285.8H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="lab" x="294" y="294.8" fill="#502A49">Rust<tspan class="pct" dx="10" fill="#865B7C">24%</tspan></text>
 </g>
 </g>
 <rect x="1" y="1" width="538" height="360" rx="22" fill="none" stroke="#EDBDD7" stroke-width="2"/>
