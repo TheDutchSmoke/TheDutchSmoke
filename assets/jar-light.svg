@@ -31,8 +31,8 @@
 <path d="M126 86V96C126 112 82 112 82 140V268Q82 300 114 300H226Q258 300 258 268V140C258 112 214 112 214 96V86Z" fill="#FFF7FB"/>
 <g clip-path="url(#in)">
 <path class="pour" style="animation-delay:1.35s" d="M60 152.0Q71 149.0 82 152.0Q93 155.0 104 152.0Q115 149.0 126 152.0Q137 155.0 148 152.0Q159 149.0 170 152.0Q181 155.0 192 152.0Q203 149.0 214 152.0Q225 155.0 236 152.0Q247 149.0 258 152.0Q269 155.0 280 152.0V310H60Z" fill="#D9478F" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2.5"/>
-<path class="pour" style="animation-delay:0.80s" d="M60 215.4Q71 218.4 82 215.4Q93 212.4 104 215.4Q115 218.4 126 215.4Q137 212.4 148 215.4Q159 218.4 170 215.4Q181 212.4 192 215.4Q203 218.4 214 215.4Q225 212.4 236 215.4Q247 218.4 258 215.4Q269 212.4 280 215.4V310H60Z" fill="#E9892B" stroke="#FFF7FB" stroke-opacity="1" stroke-width="2.5"/>
-<path class="pour" style="animation-delay:0.25s" d="M60 264.1Q71 261.1 82 264.1Q93 267.1 104 264.1Q115 261.1 126 264.1Q137 267.1 148 264.1Q159 261.1 170 264.1Q181 267.1 192 264.1Q203 261.1 214 264.1Q225 267.1 236 264.1Q247 261.1 258 264.1Q269 267.1 280 264.1V310H60Z" fill="#7F63D8" stroke="#FFF7FB" stroke-opacity="1" stroke-width="2.5"/>
+<path class="pour" style="animation-delay:0.80s" d="M60 215.5Q71 218.5 82 215.5Q93 212.5 104 215.5Q115 218.5 126 215.5Q137 212.5 148 215.5Q159 218.5 170 215.5Q181 212.5 192 215.5Q203 218.5 214 215.5Q225 212.5 236 215.5Q247 218.5 258 215.5Q269 212.5 280 215.5V310H60Z" fill="#E9892B" stroke="#FFF7FB" stroke-opacity="1" stroke-width="2.5"/>
+<path class="pour" style="animation-delay:0.25s" d="M60 264.3Q71 261.3 82 264.3Q93 267.3 104 264.3Q115 261.3 126 264.3Q137 267.3 148 264.3Q159 261.3 170 264.3Q181 267.3 192 264.3Q203 261.3 214 264.3Q225 267.3 236 264.3Q247 261.3 258 264.3Q269 267.3 280 264.3V310H60Z" fill="#7F63D8" stroke="#FFF7FB" stroke-opacity="1" stroke-width="2.5"/>
 <rect x="95" y="128" width="9" height="122" rx="4.5" fill="#FFFFFF" opacity="0.5"/>
 <rect x="95" y="260" width="9" height="12" rx="4.5" fill="#FFFFFF" opacity="0.5"/>
 </g>
@@ -55,11 +55,11 @@
 <text class="note" x="294" y="142.5" fill="#865B7C">Python and Objective-C</text>
 <circle cx="266" cy="183.7" r="3" fill="#EDBDD7"/><path d="M266 183.7L280 183.7H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text class="lab" x="294" y="192.7" fill="#502A49">Swift<tspan class="pct" dx="10" fill="#865B7C">42%</tspan></text>
-<circle cx="266" cy="239.8" r="3" fill="#EDBDD7"/><path d="M266 239.8L280 229.8H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="lab" x="294" y="238.8" fill="#502A49">Dutch<tspan class="pct" dx="10" fill="#865B7C">33%</tspan></text>
-<text class="note" x="294" y="262.8" fill="#865B7C">my translations</text>
-<circle cx="266" cy="282.1" r="3" fill="#EDBDD7"/><path d="M266 282.1L280 285.8H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text class="lab" x="294" y="294.8" fill="#502A49">Rust<tspan class="pct" dx="10" fill="#865B7C">24%</tspan></text>
+<circle cx="266" cy="239.9" r="3" fill="#EDBDD7"/><path d="M266 239.9L280 229.9H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="lab" x="294" y="238.9" fill="#502A49">Dutch<tspan class="pct" dx="10" fill="#865B7C">33%</tspan></text>
+<text class="note" x="294" y="262.9" fill="#865B7C">my translations</text>
+<circle cx="266" cy="282.1" r="3" fill="#EDBDD7"/><path d="M266 282.1L280 285.9H286" fill="none" stroke="#EDBDD7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text class="lab" x="294" y="294.9" fill="#502A49">Rust<tspan class="pct" dx="10" fill="#865B7C">24%</tspan></text>
 </g>
 </g>
 <rect x="1" y="1" width="538" height="360" rx="22" fill="none" stroke="#EDBDD7" stroke-width="2"/>
