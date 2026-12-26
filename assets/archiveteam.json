@@ -1,22 +1,22 @@
 {
-  "total_gb": 3772.4,
+  "total_gb": 3774.4,
   "warriors": [
     {
       "name": "warrior one",
-      "gb": 1682.4
+      "gb": 1683.6
     },
     {
       "name": "warrior two",
-      "gb": 2090
+      "gb": 2090.8
     }
   ],
   "projects": [
     {
       "name": "telegram",
-      "gb": 2299.9,
+      "gb": 2301.9,
       "warriors": [
-        1151.3,
-        1148.6
+        1152.5,
+        1149.4
       ]
     },
     {
@@ -127,5 +127,5 @@
   "unit": "GB (10^9 bytes), as counted by the ArchiveTeam tracker",
   "source": "https://tracker.archiveteam.org/",
   "note": "Added up over every ArchiveTeam project whose tracker still exists; each number only ever goes up.",
-  "updated_at": "2026-12-26T06:25:29Z"
+  "updated_at": "2026-12-26T12:24:42Z"
 }
