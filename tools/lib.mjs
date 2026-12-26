@@ -9,7 +9,6 @@ export const LOGIN = 'TheDutchSmoke';
 export const PROJECTS = [
   { key: 'map', name: 'Incidentenkaart', url: 'https://incidentenkaart.nl', short: 'incident map', long: 'incident reports in the Netherlands on one map, with traceable sources' },
   { key: 'road', name: 'Crossy Rivals', url: 'https://crossyrivals.com', short: 'browser game', long: 'a Crossy Road-style browser game for up to 20 players' },
-  { key: 'sprinkles', name: 'SprinkleGrid', url: 'https://sprinklegrid.nl', short: 'colour gallery', long: 'a colourful gallery with seasonal themes' },
   { key: 'tv', name: 'SofaStream', url: 'https://github.com/TheDutchSmoke/sofastream', short: 'Twitch on TV', long: 'Twitch on the Apple TV, started from a macOS terminal' },
   { key: 'console', name: 'myselfhosted.eu', url: 'https://myselfhosted.eu', short: 'pocket card', long: 'my pocket business card: a tiny handheld that boots into my accounts' },
 ];

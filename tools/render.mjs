@@ -150,10 +150,6 @@ const ART = {
 <circle cx="21" cy="18" r="1.6" fill="#502A49"/><circle cx="26" cy="18" r="1.6" fill="#502A49"/>
 <rect x="36" y="44" width="14" height="14" rx="4" fill="#F5ADCF" stroke="#D81779" stroke-width="2"/>
 <circle cx="41" cy="50" r="1.6" fill="#502A49"/><circle cx="46" cy="50" r="1.6" fill="#502A49"/>`,
-  sprinkles: [
-    [20, 20, 30, '#D81779'], [32, 18, -20, '#9DCB7E'], [45, 21, 60, '#8FB8F0'], [19, 33, -50, '#F7B955'], [32, 32, 15, '#B98CE8'],
-    [45, 34, -35, '#D81779'], [21, 46, 70, '#8FB8F0'], [33, 45, -10, '#F5ADCF'], [45, 46, 40, '#9DCB7E'],
-  ].map(([x, y, a, c]) => `<rect x="${x - 5}" y="${y - 2.2}" width="10" height="4.4" rx="2.2" fill="${c}" transform="rotate(${a} ${x} ${y})"/>`).join('\n'),
   tv: `<path d="M26 17L20 9M38 17L44 9" stroke="#C9B6EE" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="9" r="2.4" fill="#D81779"/><circle cx="44" cy="9" r="2.4" fill="#D81779"/>
 <rect x="10" y="17" width="44" height="31" rx="7" fill="#F1E9FF" stroke="#C9B6EE" stroke-width="2"/>
 <rect x="15" y="22" width="34" height="21" rx="4" fill="#FFFBFE"/>
