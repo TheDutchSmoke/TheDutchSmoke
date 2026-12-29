@@ -1,8 +1,6 @@
 // Updates only the ArchiveTeam numbers: assets/archiveteam.json, the two archive pictures and the live:archive block.
 //
-// Why a separate entry point: the ArchiveTeam tracker answers GitHub's runners with 403 (30-11-2026), so the daily
-// workflow cannot fetch fresh numbers. This runs on one of my own servers a few times a day instead and pushes the
-// result; the daily workflow then keeps these numbers (they never go down).
+// Runs once a day, apart from the daily workflow; the workflow redraws the rest of the profile and keeps these numbers.
 //
 //   ARCHIVETEAM_WARRIORS=<name one,name two> node tools/archive-update.mjs
 //

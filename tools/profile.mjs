@@ -1,6 +1,7 @@
-// Updates the live parts of the profile: fetches public GitHub data and the public ArchiveTeam tracker, redraws assets/
-// and fills the <!-- live:... --> blocks in README.md. Runs via .github/workflows/live.yml.
-// Locally: GITHUB_TOKEN=<token> ARCHIVETEAM_WARRIORS=<names> node tools/profile.mjs
+// Updates the live parts of the profile: fetches public GitHub data, redraws assets/ and fills the <!-- live:... -->
+// blocks in README.md. Runs via .github/workflows/live.yml. The ArchiveTeam numbers come from tools/archive-update.mjs;
+// without ARCHIVETEAM_WARRIORS this only redraws the last ones.
+// Locally: GITHUB_TOKEN=<token> node tools/profile.mjs
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { fetchData, summarize, fillBlocks } from './lib.mjs';
