@@ -1,6 +1,5 @@
-# Redraws the live parts of the profile (pictures and numbers) once a day from public GitHub data and the public
-# ArchiveTeam tracker. Note: the tracker's stats API answers GitHub's runners with 403 (30-11-2026), so from here the
-# archive numbers stay at their last good value; see tools/archive.mjs.
+# Redraws the live parts of the profile (pictures and numbers) once a day from public GitHub data. The ArchiveTeam
+# numbers are updated separately by tools/archive-update.mjs; this keeps the last ones.
 # Only commits when something actually changed. On a pull request it only checks that the script still works.
 name: Live profile
 
@@ -8,11 +7,6 @@ on:
   schedule:
     - cron: '17 5 * * *'
   workflow_dispatch:
-    inputs:
-      full_scan:
-        description: 'Read every ArchiveTeam project now (normally once a week)'
-        type: boolean
-        default: false
   push:
     branches: [main]
     paths: ['tools/**', '.github/workflows/live.yml']
@@ -37,9 +31,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # owner/repo of projects to leave off the profile; a secret, so the names stay out of the code and the logs
           PROFILE_HIDE: ${{ secrets.PROFILE_HIDE }}
-          # the two downloader names on the ArchiveTeam tracker; a secret for the same reason
-          ARCHIVETEAM_WARRIORS: ${{ secrets.ARCHIVETEAM_WARRIORS }}
-          ARCHIVETEAM_FULL: ${{ inputs.full_scan && '1' || '' }}
       - name: Commit when something changed
         if: github.event_name != 'pull_request'
         run: |

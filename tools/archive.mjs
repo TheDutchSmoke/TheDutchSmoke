@@ -4,9 +4,11 @@
 // ArchiveTeam GitHub organisation (every `<project>-grab` repo, also the ones that ended long ago) and from the
 // warrior's project list, which is where new projects show up first.
 //
-// - Every run: the projects where my warriors already have bytes, the warrior's current project list, and projects
-//   that are new since the last full scan.
-// - Once a week (or with ARCHIVETEAM_FULL=1): every known project, gently, a few at a time.
+// - Every run (once a day): the projects where my warriors already have bytes, the warrior's current project list, and
+//   projects that are new since the last full scan.
+// - Once a month (or with ARCHIVETEAM_FULL=1): every known project.
+//
+// Always one project at a time with a second in between, and a round ends early when the tracker says no.
 //
 // Numbers never go down because of an error: a project that cannot be read (tracker down, tracker gone, missing field)
 // keeps its last good number, and every number is the highest one seen so far.
@@ -21,7 +23,8 @@ export const PUBLIC_FILE = 'assets/archiveteam.json';
 const STATE_FILE = 'data/archiveteam-projects.json';
 const WARRIOR_NAMES = ['warrior one', 'warrior two'];
 const UA = 'TheDutchSmoke-profile/1.0 (+https://github.com/TheDutchSmoke/TheDutchSmoke)';
-const FULL_SCAN_DAYS = 7;
+const FULL_SCAN_DAYS = 30;
+const PAUSE = 1000; // milliseconds between two projects
 const GB = 1e9;
 
 const round1 = n => Math.round(n * 10) / 10;
@@ -61,50 +64,31 @@ async function warriorProjects() {
   return [...(j?.projects ?? []), ...(j?.XXXprojects ?? [])].map(p => String(p.name).toLowerCase()).filter(Boolean);
 }
 
-// The tracker's stats, and a mirror of the same stats.json that ArchiveTeam people use too (same numbers to the byte).
-// Once one refuses, the rest of the run asks the other first. Note: on 30-11-2026 both answered GitHub's hosted
-// runners with HTTP 403 (any User-Agent), while they answer normally elsewhere; the numbers then keep their last value.
-const SOURCES = ['https://v1.api.tracker.archiveteam.org', 'https://legacy-api.arpa.li'];
-let order = [...SOURCES];
-const used = new Map();
-
-async function stats(name) {
-  let last;
-  for (const base of [...order]) {
-    try {
-      const j = await getJson(`${base}/${encodeURIComponent(name)}/stats.json`);
-      used.set(new URL(base).host, (used.get(new URL(base).host) ?? 0) + 1);
-      return j;
-    } catch (e) {
-      last = e;
-      if (e.message === '403' && order[0] === base) order = [...order.slice(1), base];
-    }
-  }
-  throw last;
-}
-
-// GB per warrior in one project, or null when the tracker can't be read (or no longer exists).
+// GB per warrior in one project, or null when it has no tracker (any more).
 const failures = new Map();
 const failed = why => { failures.set(why, (failures.get(why) ?? 0) + 1); return null; };
 async function projectBytes(name, downloaders) {
-  try {
-    const j = await stats(name);
-    if (!j) return failed('no tracker (404)');
-    if (typeof j.downloader_bytes !== 'object' || j.downloader_bytes === null) return failed('no downloader_bytes');
-    return downloaders.map(d => round1((Number(j.downloader_bytes[d]) || 0) / GB));
-  } catch (e) {
-    return failed(e.name === 'TimeoutError' ? 'timeout' : e.name === 'SyntaxError' ? 'not JSON' : `${e.message}${e.cause?.code ? ` ${e.cause.code}` : ''}`);
-  }
+  const j = await getJson(`https://v1.api.tracker.archiveteam.org/${encodeURIComponent(name)}/stats.json`);
+  if (!j) return failed('no tracker (404)');
+  if (typeof j.downloader_bytes !== 'object' || j.downloader_bytes === null) return failed('no downloader_bytes');
+  return downloaders.map(d => round1((Number(j.downloader_bytes[d]) || 0) / GB));
 }
 
-// Read a list of projects a few at a time, with a short pause, so a full scan stays polite.
-async function readProjects(names, downloaders, parallel = 4, pause = 150) {
+// Read the projects one by one. A 403 or 429, or three failures in a row, ends the round: everything that was not read
+// keeps its last good number until the next day.
+const saysNo = e => ['403', '429'].includes(e.message);
+async function readProjects(names, downloaders) {
   const out = new Map();
-  for (let i = 0; i < names.length; i += parallel) {
-    const batch = names.slice(i, i + parallel);
-    const got = await Promise.all(batch.map(n => projectBytes(n, downloaders)));
-    batch.forEach((n, k) => out.set(n, got[k]));
-    if (i + parallel < names.length) await sleep(pause);
+  let misses = 0;
+  for (const name of names) {
+    if (out.size) await sleep(PAUSE);
+    try {
+      out.set(name, await projectBytes(name, downloaders));
+      misses = 0;
+    } catch (e) {
+      out.set(name, failed(e.name === 'TimeoutError' ? 'timeout' : e.name === 'SyntaxError' ? 'not JSON' : `${e.message}${e.cause?.code ? ` ${e.cause.code}` : ''}`));
+      if (saysNo(e) || ++misses === 3) break;
+    }
   }
   return out;
 }
@@ -123,9 +107,10 @@ export async function updateArchive(root, { token, now = new Date() } = {}) {
   const known = new Set(state.known);
   const prev = new Map((old?.projects ?? []).map(p => [p.name, p.warriors]));
 
+  let stop = false;
   const [org, current] = await Promise.all([
     orgProjects(token).catch(e => { console.log(`archiveteam: project list from GitHub failed (${e.message})`); return []; }),
-    warriorProjects().catch(e => { console.log(`archiveteam: warrior project list failed (${e.message})`); return []; }),
+    warriorProjects().catch(e => { stop = saysNo(e); console.log(`archiveteam: warrior project list failed (${e.message})`); return []; }),
   ]);
   const fresh = [...new Set([...org, ...current])].filter(n => !known.has(n));
 
@@ -135,7 +120,7 @@ export async function updateArchive(root, { token, now = new Date() } = {}) {
     ? [...new Set([...known, ...org, ...current])]
     : [...new Set([...prev.keys(), ...current, ...fresh])];
 
-  const got = await readProjects(toRead.sort(), downloaders);
+  const got = await readProjects(stop ? [] : toRead.sort(), downloaders);
   const ok = [...got.values()].filter(Boolean).length;
 
   // highest number seen per project and warrior; unreadable projects keep their last good numbers
@@ -173,9 +158,9 @@ export async function updateArchive(root, { token, now = new Date() } = {}) {
     }, null, 2));
   }
 
-  console.log(`archiveteam: ${full ? 'full scan, ' : ''}read ${ok} of ${toRead.length} trackers; ` +
-    `${projects.length} projects with work, ${Math.round(data.total_gb).toLocaleString('en-US')} GB in total` +
-    ` (via ${[...used].map(([host, n]) => `${host} ${n}x`).join(', ') || 'nothing'}` +
-    (failures.size ? `; not read: ${[...failures].map(([why, n]) => `${n}x ${why}`).join(', ')}` : '') + ')');
+  console.log(`archiveteam: ${full ? 'full scan, ' : ''}read ${ok} of ${toRead.length} trackers` +
+    (failures.size ? ` (not read: ${[...failures].map(([why, n]) => `${n}x ${why}`).join(', ')})` : '') +
+    (got.size < toRead.length ? `, ended early after ${got.size}` : '') +
+    `; ${projects.length} projects with work, ${Math.round(data.total_gb).toLocaleString('en-US')} GB in total`);
   return same ? old : data;
 }
